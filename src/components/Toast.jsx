@@ -1,0 +1,1 @@
+export default function Toast({toast,close}){return toast&&<button onClick={close} role="status" className={`fixed bottom-4 right-4 z-10 max-w-[90vw] rounded-xl px-4 py-3 text-left text-white shadow-xl ${{success:'bg-emerald-700',error:'bg-red-700',warn:'bg-amber-700'}[toast.type]}`}>{toast.text}</button>}
