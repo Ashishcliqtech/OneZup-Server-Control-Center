@@ -1,22 +1,30 @@
-import {parseStatus} from '../utils/statusMapper.js';
 const env=import.meta.env;
-export const config={start:env.VITE_START_API_URL,stop:env.VITE_STOP_API_URL,status:env.VITE_STATUS_API_URL,instanceId:env.VITE_INSTANCE_ID||'',
-  idle:Number(env.VITE_STATUS_POLL_INTERVAL)||10000,busy:Number(env.VITE_OPERATION_POLL_INTERVAL)||5000,timeout:Number(env.VITE_OPERATION_TIMEOUT)||120000};
-async function request(url,method){
-  if(!url)throw new Error('API URL is not configured');
-  const c=new AbortController(),t=setTimeout(()=>c.abort(),15000);
+export const config={api:env.VITE_API_URL||'http://localhost:5000',idle:10000,busy:5000,timeout:120000};
+export function getToken(){try{return localStorage.getItem('onezup.token')}catch{return null}}
+export function setToken(token){try{token?localStorage.setItem('onezup.token',token):localStorage.removeItem('onezup.token')}catch{}}
+
+async function request(path,options={}){
+  const token=getToken();
+  const controller=new AbortController();
+  const timer=setTimeout(()=>controller.abort(),15000);
   try{
-    const r=await fetch(url,{method,signal:c.signal,cache:'no-store'});
-    const text=await r.text();
-    if(!r.ok)throw Object.assign(new Error(`HTTP ${r.status}`),{rejected:true});
-    let body=text;try{body=JSON.parse(text)}catch{/* plain text */}
-    if(body?.statusCode>=400||body?.errorMessage)throw Object.assign(new Error('API reported an error'),{rejected:true});
+    const response=await fetch(`${config.api}${path}`,{
+      ...options,
+      headers:{'Content-Type':'application/json',...(token?{Authorization:`Bearer ${token}`}:{}),...options.headers},
+      signal:controller.signal
+    });
+    const body=await response.json().catch(()=>({success:false,message:'Invalid server response'}));
+    if(!response.ok)throw Object.assign(new Error(body.message||`HTTP ${response.status}`),{rejected:response.status>=400&&response.status<500,body});
     return body;
-  }catch(e){
-    if(e.name==='AbortError')throw new Error('Request timed out');
-    if(e instanceof TypeError)throw new Error('Network or CORS error');
-    throw e;
-  }finally{clearTimeout(t)}
+  }catch(error){
+    if(error.name==='AbortError')throw new Error('Request timed out');
+    if(error instanceof TypeError)throw new Error('Network or CORS error');
+    throw error;
+  }finally{clearTimeout(timer)}
 }
-export const getStatus=async()=>parseStatus(await request(config.status,'GET'),config.instanceId);
-export const sendAction=a=>a==='START'?request(config.start,env.VITE_START_METHOD||'POST'):request(config.stop,env.VITE_STOP_METHOD||'POST');
+
+export const login=(username,password)=>request('/api/auth/login',{method:'POST',body:JSON.stringify({username,password})});
+export const logout=()=>request('/api/auth/logout',{method:'POST',body:'{}'});
+export const getStatus=()=>request('/api/server/status');
+export const getOverview=()=>request('/api/dashboard/overview');
+export const sendAction=action=>request(`/api/server/${action.toLowerCase()}`,{method:'POST',body:'{}',headers:{'Idempotency-Key':globalThis.crypto?.randomUUID?.()||String(Date.now())}});

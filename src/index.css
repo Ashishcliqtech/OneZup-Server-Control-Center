@@ -15,4 +15,9 @@ body{margin:0}
 .start-button{background:linear-gradient(145deg,#10b981,#047857)}
 .stop-button{background:linear-gradient(145deg,#ef4444,#b91c1c)}
 @media(max-width:480px){.action-buttons{grid-template-columns:1fr}.action-buttons button{min-height:7rem}}
+.login-form{width:min(24rem,100%);display:grid;gap:.75rem;padding:1.25rem;border:1px solid var(--line);border-radius:1rem;background:var(--card)}
+.login-form h1{margin:.25rem 0;text-align:center}
+.login-form input,.login-form button{width:100%;min-height:3rem;border-radius:.65rem;padding:.75rem 1rem}
+.login-form input{border:1px solid var(--line);background:transparent;color:var(--fg)}
+.login-form button{border:0;background:#2563eb;color:#fff;font-weight:800;cursor:pointer}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}

@@ -1,20 +1,37 @@
 import {useCallback,useEffect,useRef,useState} from 'react';
-import {config,getStatus} from '../services/serverApi.js';
+import {io} from 'socket.io-client';
+import {config,getStatus,getToken} from '../services/serverApi.js';
+
 export function useServerStatus(paused){
-  const [s,set]=useState({status:'UNKNOWN',loading:!!config.status,error:config.status?'':'Status verification unavailable',data:null,checked:null});
+  const [s,set]=useState({status:'UNKNOWN',loading:true,error:'',data:null,checked:null});
   const pending=useRef(null);
   const refresh=useCallback(()=>{
-    if(!config.status)return Promise.resolve(null);
-    pending.current??=getStatus().then(data=>{set({status:data.status,data,loading:false,error:'',checked:Date.now()});return data.status})
-      .catch(e=>{set(p=>({...p,loading:false,error:`Status check failed: ${e.message}`}));return null})
-      .finally(()=>{pending.current=null});
+    if(!getToken())return Promise.resolve(null);
+    pending.current??=getStatus().then(data=>{
+      const status=data.currentStatus||'UNKNOWN';
+      set({status,data,loading:false,error:'',checked:Date.now()});
+      return status;
+    }).catch(error=>{
+      set(previous=>({...previous,loading:false,error:`Status check failed: ${error.message}`}));
+      return null;
+    }).finally(()=>{pending.current=null});
     return pending.current;
   },[]);
+
   useEffect(()=>{
-    if(paused)return;
-    let t,live=true;
-    const loop=async()=>{await refresh();if(live)t=setTimeout(loop,config.idle)};
-    loop();return()=>{live=false;clearTimeout(t)};
+    const token=getToken();
+    if(!token)return;
+    const socket=io(config.api,{auth:{token},transports:['websocket','polling']});
+    socket.on('server:status',data=>set(previous=>({...previous,status:data.serverStatus||'UNKNOWN',loading:false,checked:Date.now(),data:{...previous.data,...data}})));
+    return()=>socket.disconnect();
+  },[]);
+
+  useEffect(()=>{
+    if(paused||!getToken())return;
+    let timer,live=true;
+    const loop=async()=>{await refresh();if(live)timer=setTimeout(loop,config.idle)};
+    loop();
+    return()=>{live=false;clearTimeout(timer)};
   },[paused,refresh]);
   return {...s,refresh};
 }

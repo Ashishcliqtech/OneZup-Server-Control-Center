@@ -1,0 +1,31 @@
+import crypto from 'crypto';
+import ServerState from '../models/ServerState.js';
+import ServerOperation from '../models/ServerOperation.js';
+import ServerLock from '../models/ServerLock.js';
+import {executeServerAction} from '../services/operationService.js';
+
+export async function status(req,res,next){
+  try{
+    const state=await ServerState.findOne({serverName:'OneZup Production Server'}).lean();
+    res.json({success:true,...(state||{currentStatus:'UNKNOWN',lastAction:null,lastActionBy:null,lastActionAt:null})});
+  }catch(error){next(error)}
+}
+export async function start(req,res,next){return action(req,res,next,'START')}
+export async function stop(req,res,next){return action(req,res,next,'STOP')}
+async function action(req,res,next,actionName){
+  try{
+    const operation=await executeServerAction(actionName,req.user,req.headers['idempotency-key']||crypto.randomUUID());
+    res.json({success:true,operation});
+  }catch(error){
+    if(error.status)return res.status(error.status).json({success:false,message:error.message,currentStatus:error.currentStatus,lastActionBy:error.lastActionBy});
+    next(error);
+  }
+}
+export async function currentOperation(req,res,next){
+  try{
+    const lock=await ServerLock.findOne({name:'server-control'}).lean();
+    if(!lock)return res.json({success:true,currentOperation:null});
+    const operation=await ServerOperation.findOne({operationId:lock.operationId}).lean();
+    res.json({success:true,currentOperation:operation||null});
+  }catch(error){next(error)}
+}
