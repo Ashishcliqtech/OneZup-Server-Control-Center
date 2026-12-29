@@ -1,12 +1,12 @@
 import {useCallback,useEffect,useRef,useState} from 'react';
 import {io} from 'socket.io-client';
-import {config,getStatus,getToken} from '../services/serverApi.js';
+import {config,getStatus} from '../services/serverApi.js';
 
-export function useServerStatus(paused){
+export function useServerStatus(paused,authenticated=true){
   const [s,set]=useState({status:'UNKNOWN',loading:true,error:'',data:null,checked:null});
   const pending=useRef(null);
   const refresh=useCallback(()=>{
-    if(!getToken())return Promise.resolve(null);
+    if(!authenticated)return Promise.resolve(null);
     pending.current??=getStatus().then(data=>{
       const status=data.currentStatus||'UNKNOWN';
       set({status,data,loading:false,error:'',checked:Date.now()});
@@ -16,22 +16,21 @@ export function useServerStatus(paused){
       return null;
     }).finally(()=>{pending.current=null});
     return pending.current;
-  },[]);
+  },[authenticated]);
 
   useEffect(()=>{
-    const token=getToken();
-    if(!token)return;
-    const socket=io(config.api,{auth:{token},transports:['websocket','polling']});
+    if(!authenticated)return;
+    const socket=io(config.api,{transports:['websocket','polling']});
     socket.on('server:status',data=>set(previous=>({...previous,status:data.serverStatus||'UNKNOWN',loading:false,checked:Date.now(),data:{...previous.data,...data}})));
     return()=>socket.disconnect();
-  },[]);
+  },[authenticated]);
 
   useEffect(()=>{
-    if(paused||!getToken())return;
+    if(paused||!authenticated)return;
     let timer,live=true;
     const loop=async()=>{await refresh();if(live)timer=setTimeout(loop,config.idle)};
     loop();
     return()=>{live=false;clearTimeout(timer)};
-  },[paused,refresh]);
+  },[paused,authenticated,refresh]);
   return {...s,refresh};
 }

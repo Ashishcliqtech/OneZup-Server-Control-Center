@@ -8,7 +8,13 @@ import {initializeSocket} from './sockets/serverSocket.js';
 import {initializeNotifications} from './services/notificationService.js';
 import logger from './utils/logger.js';
 
-await connectDatabase();
+try {
+  await connectDatabase();
+} catch (error) {
+  logger.error(error.message);
+  process.exitCode=1;
+  throw error;
+}
 const app=createApp();
 const server=http.createServer(app);
 const io=new SocketServer(server,{cors:{origin:process.env.FRONTEND_URL||'http://localhost:5173',credentials:true}});

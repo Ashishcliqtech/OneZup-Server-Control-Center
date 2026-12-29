@@ -1,5 +1,5 @@
 const env=import.meta.env;
-export const config={api:env.VITE_API_URL||'http://localhost:5000',idle:10000,busy:5000,timeout:120000};
+export const config={api:env.VITE_API_URL||'http://localhost:5001',idle:10000,busy:5000,timeout:120000};
 export function getToken(){try{return localStorage.getItem('onezup.token')}catch{return null}}
 export function setToken(token){try{token?localStorage.setItem('onezup.token',token):localStorage.removeItem('onezup.token')}catch{}}
 
@@ -23,8 +23,6 @@ async function request(path,options={}){
   }finally{clearTimeout(timer)}
 }
 
-export const login=(username,password)=>request('/api/auth/login',{method:'POST',body:JSON.stringify({username,password})});
-export const logout=()=>request('/api/auth/logout',{method:'POST',body:'{}'});
 export const getStatus=()=>request('/api/server/status');
 export const getOverview=()=>request('/api/dashboard/overview');
 export const sendAction=action=>request(`/api/server/${action.toLowerCase()}`,{method:'POST',body:'{}',headers:{'Idempotency-Key':globalThis.crypto?.randomUUID?.()||String(Date.now())}});

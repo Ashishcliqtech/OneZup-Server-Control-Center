@@ -2,6 +2,7 @@ import crypto from 'crypto';
 import ServerState from '../models/ServerState.js';
 import ServerOperation from '../models/ServerOperation.js';
 import ServerLock from '../models/ServerLock.js';
+import User from '../models/User.js';
 import {executeServerAction} from '../services/operationService.js';
 
 export async function status(req,res,next){
@@ -14,7 +15,13 @@ export async function start(req,res,next){return action(req,res,next,'START')}
 export async function stop(req,res,next){return action(req,res,next,'STOP')}
 async function action(req,res,next,actionName){
   try{
-    const operation=await executeServerAction(actionName,req.user,req.headers['idempotency-key']||crypto.randomUUID());
+    const systemUser=await User.findOneAndUpdate(
+      {username:'server-control-system'},
+      {$setOnInsert:{username:'server-control-system',fullName:'Server Control',email:'server-control@local.invalid',passwordHash:'!',role:'USER',active:false}},
+      {upsert:true,new:true}
+    );
+    const publicUser={id:String(systemUser._id),username:'Server Control'};
+    const operation=await executeServerAction(actionName,publicUser,req.headers['idempotency-key']||crypto.randomUUID());
     res.json({success:true,operation});
   }catch(error){
     if(error.status)return res.status(error.status).json({success:false,message:error.message,currentStatus:error.currentStatus,lastActionBy:error.lastActionBy});

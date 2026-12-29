@@ -12,7 +12,14 @@ import {errorMiddleware} from './middleware/errorMiddleware.js';
 export function createApp(){
   const app=express();
   app.use(helmet());
-  app.use(cors({origin:process.env.FRONTEND_URL||'http://localhost:5173',credentials:true}));
+  const allowedOrigins=(process.env.FRONTEND_URL||'http://localhost:5173').split(',').map(origin=>origin.trim()).filter(Boolean);
+  app.use(cors({
+    origin(origin,callback){
+      if(!origin||allowedOrigins.includes(origin)||allowedOrigins.includes('*'))return callback(null,true);
+      callback(new Error('Origin not allowed'));
+    },
+    credentials:true
+  }));
   app.use(express.json({limit:'32kb'}));
   app.use(rateLimit({windowMs:60_000,max:200,standardHeaders:true,legacyHeaders:false}));
   app.use('/api/auth',authRoutes());

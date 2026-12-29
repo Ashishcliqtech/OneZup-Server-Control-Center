@@ -20,4 +20,14 @@ body{margin:0}
 .login-form input,.login-form button{width:100%;min-height:3rem;border-radius:.65rem;padding:.75rem 1rem}
 .login-form input{border:1px solid var(--line);background:transparent;color:var(--fg)}
 .login-form button{border:0;background:#2563eb;color:#fff;font-weight:800;cursor:pointer}
+.server-control-view{position:relative}
+.control-panel{width:min(44rem,100%);text-align:center;display:grid;gap:1rem}
+.control-panel h1{font-size:clamp(1.25rem,4vw,1.75rem);margin:0}
+.status-line{display:flex;align-items:center;justify-content:center;gap:.65rem}
+.status-line strong,.actor-line strong{color:#38bdf8}
+.actor-line{margin:0;font-size:.9rem;opacity:.85}
+.status-note{margin:0;font-size:.75rem;line-height:1.5;opacity:.65}
+.feedback{margin:.25rem 0;font-size:.9rem}
+.feedback.success{color:#34d399}.feedback.error{color:#f87171}
+.logout-button{position:absolute;top:1rem;right:1rem;border:1px solid var(--line);border-radius:.65rem;padding:.65rem .9rem;background:var(--card);color:var(--fg);cursor:pointer}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
