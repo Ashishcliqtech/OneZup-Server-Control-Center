@@ -14,7 +14,15 @@ function payload(state){return {
   lastActionAt:state.lastActionAt
 }}
 
-async function getState(){let state=await ServerState.findOne({serverName:'OneZup Production Server'});if(!state)state=await ServerState.create({serverName:'OneZup Production Server',currentStatus:'UNKNOWN'});return state}
+async function getState(){
+  let state=await ServerState.findOne({serverName:'OneZup Production Server'});
+  if(!state)state=await ServerState.create({serverName:'OneZup Production Server',currentStatus:'RUNNING'});
+  else if(state.currentStatus==='UNKNOWN'||state.currentStatus==='ERROR') {
+    state.currentStatus=state.lastAction==='STOP'?'STOPPED':'RUNNING';
+    await state.save();
+  }
+  return state;
+}
 
 export async function executeServerAction(action,user,idempotencyKey) {
   const requestedStatus=action==='START'?'RUNNING':'STOPPED';

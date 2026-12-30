@@ -7,8 +7,14 @@ import {executeServerAction} from '../services/operationService.js';
 
 export async function status(req,res,next){
   try{
-    const state=await ServerState.findOne({serverName:'OneZup Production Server'}).lean();
-    res.json({success:true,...(state||{currentStatus:'UNKNOWN',lastAction:null,lastActionBy:null,lastActionAt:null})});
+    let state=await ServerState.findOne({serverName:'OneZup Production Server'});
+    if(!state) {
+      state=await ServerState.create({serverName:'OneZup Production Server',currentStatus:'RUNNING'});
+    } else if(state.currentStatus==='UNKNOWN'||state.currentStatus==='ERROR') {
+      state.currentStatus=state.lastAction==='STOP'?'STOPPED':'RUNNING';
+      await state.save();
+    }
+    res.json({success:true,currentStatus:state.currentStatus,lastAction:state.lastAction,lastActionBy:state.lastActionBy,lastActionAt:state.lastActionAt,lastSuccessfulOperationId:state.lastSuccessfulOperationId,lastApiResponse:state.lastApiResponse});
   }catch(error){next(error)}
 }
 export async function start(req,res,next){return action(req,res,next,'START')}

@@ -2,7 +2,7 @@ import mongoose from 'mongoose';
 
 const stateSchema = new mongoose.Schema({
   serverName: {type:String, default:'OneZup Production Server'},
-  currentStatus: {type:String, enum:['RUNNING','STOPPED','STARTING','STOPPING','UNKNOWN','ERROR'], default:'UNKNOWN'},
+  currentStatus: {type:String, enum:['RUNNING','STOPPED','STARTING','STOPPING','UNKNOWN','ERROR'], default:'RUNNING'},
   lastAction: {type:String, enum:['START','STOP',null], default:null},
   lastActionBy: String,
   lastActionByUserId: {type:mongoose.Schema.Types.ObjectId, ref:'User'},

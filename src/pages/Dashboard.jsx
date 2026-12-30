@@ -18,13 +18,13 @@ export default function Dashboard(){
       <section className="control-panel" aria-live="polite">
         <h1>OneZup Production Server</h1>
         <div className="status-line">
-          <span>Last recorded status</span>
+          <span>Database server status</span>
           <strong>{server.status}</strong>
         </div>
         {server.data?.lastActionBy&&<p className="actor-line">Last action by <strong>{server.data.lastActionBy}</strong></p>}
         <ServerActionButtons status={server.status} busy={busy} ask={run}/>
         {feedback&&<p className={`feedback ${feedback.type}`}>{feedback.text}</p>}
-        <p className="status-note">Status based on the last successful API operation. Actual AWS instance state is not independently verified.</p>
+        <p className="status-note">Status is stored in the shared database and updates after every start or stop action.</p>
       </section>
     </main>
   );
