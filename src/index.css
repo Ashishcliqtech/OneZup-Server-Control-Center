@@ -14,7 +14,7 @@ body{margin:0}
 .action-buttons button:disabled{cursor:not-allowed;opacity:.55}
 .start-button{background:linear-gradient(145deg,#10b981,#047857)}
 .stop-button{background:linear-gradient(145deg,#ef4444,#b91c1c)}
-@media(max-width:480px){.action-buttons{grid-template-columns:1fr}.action-buttons button{min-height:7rem}}
+@media(max-width:480px){.action-buttons{grid-template-columns:1fr}.action-buttons button{min-height:7rem}.action-times{grid-template-columns:1fr}}
 .login-form{width:min(24rem,100%);display:grid;gap:.75rem;padding:1.25rem;border:1px solid var(--line);border-radius:1rem;background:var(--card)}
 .login-form h1{margin:.25rem 0;text-align:center}
 .login-form input,.login-form button{width:100%;min-height:3rem;border-radius:.65rem;padding:.75rem 1rem}
@@ -26,6 +26,10 @@ body{margin:0}
 .status-line{display:flex;align-items:center;justify-content:center;gap:.65rem}
 .status-line strong,.actor-line strong{color:#38bdf8}
 .actor-line{margin:0;font-size:.9rem;opacity:.85}
+.action-times{margin:.25rem auto 0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.75rem;width:min(42rem,100%);text-align:left}
+.action-times div{border:1px solid var(--line);border-radius:.75rem;padding:.75rem 1rem;background:var(--card)}
+.action-times dt{font-size:.75rem;opacity:.65}
+.action-times dd{margin:.25rem 0 0;font-size:.9rem;font-weight:700}
 .status-note{margin:0;font-size:.75rem;line-height:1.5;opacity:.65}
 .feedback{margin:.25rem 0;font-size:.9rem}
 .feedback.success{color:#34d399}.feedback.error{color:#f87171}
